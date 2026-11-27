@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>New Tab — Leeds FC</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, #f5f7fa 0%, #e9eef5 100%);
+      color: #1f2937;
+      min-height: 100vh;
+    }
+
+    .page {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      padding: 0 6vw;
+    }
+
+    .search-section {
+      display: flex;
+      justify-content: center;
+      margin-top: 14vh;
+    }
+
+    .search-form {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      max-width: 580px;
+      background: #ffffff;
+      border-radius: 999px;
+      padding: 6px 14px 6px 22px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      border: 1px solid rgba(0, 0, 0, 0.06);
+    }
+
+    .search-input {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-size: 16px;
+      color: #111827;
+      background: transparent;
+      padding: 8px 0;
+    }
+
+    .search-btn {
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      font-size: 16px;
+      padding: 6px 8px;
+      opacity: 0.7;
+      transition: opacity 0.15s ease;
+    }
+
+    .search-btn:hover {
+      opacity: 1;
+    }
+
+    .widget-area {
+      margin-top: 10vh;
+      display: flex;
+      justify-content: flex-start;
+      align-items: center;
+    }
+
+    .leeds-card {
+      width: 300px;
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 6px 24px rgba(15, 23, 42, 0.08);
+      border: 1px solid rgba(29, 66, 138, 0.12);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .accent-bar {
+      width: 5px;
+      height: 22px;
+      border-radius: 3px;
+      background: linear-gradient(to bottom, #1d428a 50%, #ffcd00 50%);
+    }
+
+    .card-header h1 {
+      font-size: 18px;
+      font-weight: 700;
+      color: #1d428a;
+      letter-spacing: -0.01em;
+    }
+
+    .info-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #6b7280;
+    }
+
+    .value {
+      font-size: 15px;
+      font-weight: 600;
+      color: #111827;
+    }
+
+    .subtext {
+      font-size: 13px;
+      color: #4b5563;
+    }
+
+    .divider {
+      border: none;
+      border-top: 1px solid #eef2f7;
+      margin: 14px 0;
+    }
+
+    .card-footer {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid #eef2f7;
+    }
+
+    .news-link {
+      display: inline-block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #1d428a;
+      text-decoration: none;
+      transition: color 0.15s ease;
+    }
+
+    .news-link:hover {
+      color: #122b5c;
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="search-section">
+      <form class="search-form" action="https://www.bing.com/search" method="GET">
+        <input
+          type="text"
+          name="q"
+          class="search-input"
+          placeholder="Search the web..."
+          autocomplete="off"
+          autofocus
+        />
+        <button type="submit" class="search-btn" aria-label="Search">🔍</button>
+      </form>
+    </section>
+
+    <section class="widget-area">
+      <aside class="leeds-card" aria-label="Leeds FC Overview">
+        <header class="card-header">
+          <div class="accent-bar"></div>
+          <h1>Leeds FC</h1>
+        </header>
+
+        <div class="card-body">
+          <div class="info-row">
+            <span class="label">Table Position</span>
+            <span class="value" id="league-pos">7th · Premier League</span>
+            <span class="subtext" id="league-stats">17 pts (P11 · GD +5)</span>
+          </div>
+
+          <hr class="divider" />
+
+          <div class="info-row">
+            <span class="label">Next Match</span>
+            <span class="value" id="next-opponent">vs Coventry City (H)</span>
+            <span class="subtext" id="next-details">Sat 28 Nov · 15:00 GMT · Elland Road</span>
+          </div>
+        </div>
+
+        <footer class="card-footer">
+          <a
+            href="https://www.leedsunited.com/en/news"
+            class="news-link"
+            rel="noopener noreferrer"
+          >
+            Leeds United News →
+          </a>
+        </footer>
+      </aside>
+    </section>
+  </main>
+
+  <script>
+    const FALLBACK_DATA = {
+      position: "7th · Premier League",
+      stats: "17 pts (P11 · GD +5)",
+      opponent: "vs Coventry City (H)",
+      details: "Sat 28 Nov · 15:00 GMT · Elland Road"
+    };
+
+    async function loadLeedsData() {
+      try {
+        const res = await fetch(
+          "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/357"
+        );
+        if (!res.ok) throw new Error("Feed unavailable");
+        const data = await res.json();
+        const team = data.team;
+
+        if (team?.standingSummary) {
+          document.getElementById("league-pos").textContent =
+            `${team.standingSummary} · Premier League`;
+        }
+
+        const record = team?.record?.items?.[0];
+        if (record?.stats) {
+          const statsMap = Object.fromEntries(
+            record.stats.map((s) => [s.name, s.value])
+          );
+          const pts = statsMap.points ?? "";
+          const played = statsMap.gamesPlayed ?? "";
+          const gd = statsMap.pointDifferential;
+          const gdStr = gd > 0 ? `+${gd}` : `${gd ?? ""}`;
+          if (pts !== "" && played !== "") {
+            document.getElementById("league-stats").textContent =
+              `${pts} pts (P${played} · GD ${gdStr})`;
+          }
+        }
+
+        const nextEvent = team?.nextEvent?.[0];
+        if (nextEvent) {
+          const comp = nextEvent.competitions?.[0];
+          const competitors = comp?.competitors || [];
+          const leeds = competitors.find((c) => c.team?.id === "357");
+          const opp = competitors.find((c) => c.team?.id !== "357");
+
+          if (opp?.team?.displayName) {
+            const homeAway = leeds?.homeAway === "home" ? "H" : "A";
+            document.getElementById("next-opponent").textContent =
+              `vs ${opp.team.displayName} (${homeAway})`;
+          }
+
+          if (nextEvent.date) {
+            const dt = new Date(nextEvent.date);
+            const dateStr = dt.toLocaleDateString("en-GB", {
+              weekday: "short",
+              day: "numeric",
+              month: "short"
+            });
+            const timeStr = dt.toLocaleTimeString("en-GB", {
+              hour: "2-digit",
+              minute: "2-digit",
+              timeZoneName: "short"
+            });
+            const venue = comp?.venue?.fullName ? ` · ${comp.venue.fullName}` : "";
+            document.getElementById("next-details").textContent =
+              `${dateStr} · ${timeStr}${venue}`;
+          }
+        }
+      } catch {
+        document.getElementById("league-pos").textContent = FALLBACK_DATA.position;
+        document.getElementById("league-stats").textContent = FALLBACK_DATA.stats;
+        document.getElementById("next-opponent").textContent = FALLBACK_DATA.opponent;
+        document.getElementById("next-details").textContent = FALLBACK_DATA.details;
+      }
+    }
+
+    loadLeedsData();
+  </script>
+</body>
+</html>
